@@ -1,0 +1,22 @@
+# 本地固定签名（绝不入库）；公开仓库只含测试签 signing/hyper-toolbox-test.jks
+signing/hyper-toolbox.jks
+signing/*.jks
+!signing/hyper-toolbox-test.jks
+
+# 本地环境 / 构建产物
+local.properties
+.gradle/
+.kotlin/
+app/build/
+build/
+out/
+tools/
+.build/
+*.log
+*.exit
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store

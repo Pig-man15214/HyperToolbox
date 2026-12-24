@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 基础 / 查询 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.READ_LOGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.DUMP"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- 设置 / 系统 -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- Android 13+：不依赖定位也能扫描 WiFi -->
+    <uses-permission android:name="android.permission.NEARBY_WIFI" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:ignore="UnusedAttribute" />
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- 包安装 / 卸载（用户确认路径） -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- v35：文件管理器「应用自身」档用；只管外部存储，读不到 /data/user/0 的 0700 私有目录。
+         这是特殊权限，需用户在设置里手动开启，应用不会静默提权。 -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- 内容提供者（演示用，需运行时授权） -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
+    <!-- 前台服务：Android 14+ 必须声明类型 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- v43：省电熄屏时屏幕睡了，CPU 不能睡，否则采样会断 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- 设备管理相关（Android 14+ 部分策略需要这些声明） -->
+    <uses-permission android:name="android.permission.MANAGE_DEVICE_POLICY_LOCK_CREDENTIALS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.MANAGE_DEVICE_POLICY_WIPE_DATA"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- v42：硬件自检那批 SDK 调用以前只写了调用、没补声明。
+         USE_BIOMETRIC 是 normal 级（安装即授予，不会出现在「应用权限」那种运行时列表里），
+         但缺了它 BiometricManager.canAuthenticate() 必抛 SecurityException。
+         RECORD_AUDIO 是 dangerous 级，缺了声明 requestPermissions() 连弹窗都不弹、直接回调 denied。 -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Dhizuku：声明它定义的 API 权限，应用才会出现在 Dhizuku「应用管理」列表里 -->
+    <uses-permission android:name="com.rosan.dhizuku.permission.API" />
+
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+
+    <!-- Android 11+ 包可见性：保证 init() / requestPermission() 能找到 Dhizuku 服务端 -->
+    <queries>
+        <package android:name="com.rosan.dhizuku" />
+        <package android:name="moe.shizuku.privileged.api" />
+        <!-- Android 11+ 包可见性：不声明就 getLaunchIntentForPackage 返回 null -->
+        <package android:name="com.topjohnwu.magisk" />
+        <package android:name="me.weishu.kernelsu" />
+        <package android:name="me.bmax.apatch" />
+        <provider android:authorities="com.rosan.dhizuku.server.provider" />
+        <intent>
+            <action android:name="com.rosan.dhizuku.action.request.permission" />
+        </intent>
+    </queries>
+
+    <!-- Android 13+ 预测式返回：targetSdk 35 默认已启用，显式写出来避免 ROM 差异。
+         开启后系统会先派发 onBackStarted / onBackProgressed，PredictiveBackHandler 才能跟手。 -->
+    <application
+        android:name=".HyperApplication"
+        android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.HyperToolbox"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="35">
+
+        <!-- per-activity 值优先于 application，双保险：部分 ROM 只认这一层 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:enableOnBackInvokedCallback="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.HyperToolbox">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- v20：子页面独立 Activity，让系统自己画 cross-activity 预测返回动画，
+             露出后面的 MainActivity，与 Shizuku 等多 Activity 应用一致 -->
+        <activity
+            android:name=".ui.SubActivity"
+            android:exported="false"
+            android:enableOnBackInvokedCallback="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.HyperToolbox" />
+
+        <!-- v46：收藏 / 最近使用独立 Activity（平铺 Tab，不折叠）。
+              和 SubActivity 一样不注册任何返回回调，系统自己画 cross-activity 预测动画 -->
+        <activity
+            android:name=".ui.FavoritesActivity"
+            android:exported="false"
+            android:enableOnBackInvokedCallback="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.HyperToolbox" />
+
+        <!-- Device Admin -->
+        <receiver
+            android:name=".receivers.HyperDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 无障碍（Android 15：非辅助用途会被高级保护模式收紧） -->
+        <service
+            android:name=".receivers.HyperAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:label="@string/accessibility_label">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
+
+        <!-- 通知监听：默认接收全部类型（Android 14+ 可按类型过滤） -->
+        <service
+            android:name=".receivers.HyperNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:label="@string/notification_label">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="conversations,alerting,ongoing,silent" />
+        </service>
+
+        <!-- 自动化 / 监控常驻服务：Android 14+ 必须给 foregroundServiceType -->
+        <service
+            android:name=".core.MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.foregroundServiceType.specialUseSubtype"
+                android:value="玩机工具箱的自动化与设备状态监控" />
+        </service>
+
+        <!-- 本地 VPN 防火墙：VpnService.prepare() 会检查这个声明。
+             不调用 startForeground，由系统持有 VpnService 的 binder，无需前台服务类型。 -->
+        <service
+            android:name=".core.HyperVpnService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
+        <!-- v43：充电 / 耗电曲线采样。PARTIAL_WAKE_LOCK 保证省电熄屏后仍继续采样。 -->
+        <service
+            android:name=".core.CurveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.foregroundServiceType.specialUseSubtype"
+                android:value="电池充放电曲线记录（用户主动开始/停止）" />
+        </service>
+
+        <!-- v43：六个 Scene 风格监视器悬浮窗（TYPE_APPLICATION_OVERLAY，需用户授予悬浮窗权限） -->
+        <service
+            android:name=".core.MonitorOverlayService"
+            android:exported="false" />
+
+        <!-- 提取/安装 APK 使用 content:// 共享 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Shizuku 官方要求的 provider 声明 -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Dhizuku 走官方 API：权限声明与 <queries> 已在 manifest 顶层，
+             DeviceAdminReceiver 保留用于「本应用自己成为 DO」或 DO 转移场景 -->
+    </application>
+
+</manifest>

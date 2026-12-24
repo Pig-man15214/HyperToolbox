@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">满血工具箱</string>
+    <string name="accessibility_label">满血工具箱 · 自动化辅助</string>
+    <string name="notification_label">满血工具箱 · 通知监听</string>
+    <string name="device_admin_desc">用于锁屏、密码策略、相机禁用等设备管理能力演示</string>
+    <string name="accessibility_desc">读取界面节点并执行点击/滑动/输入，用于自动化与界面分析。仅在你主动启用后生效。</string>
+</resources>
